@@ -1,4 +1,4 @@
-const CACHE='worship-pwa-v1.0.0';
+const CACHE='worship-pwa-v1.1.0';
 const CORE=['./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 const PDF='https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js';
 self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(CORE);await self.skipWaiting();})()));
