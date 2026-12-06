@@ -1,0 +1,6 @@
+const CACHE='worship-pwa-v1.0.0';
+const CORE=['./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const PDF='https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js';
+self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(CORE);await self.skipWaiting();})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('worship-pwa-')&&k!==CACHE)await caches.delete(k);await self.clients.claim();})()));
+self.addEventListener('fetch',event=>{const r=event.request;if(r.method!=='GET')return;const u=new URL(r.url);if(u.origin!==self.location.origin&&u.href!==PDF)return;if(u.origin===self.location.origin&&!u.href.startsWith(self.registration.scope))return;event.respondWith((async()=>{const cache=await caches.open(CACHE);if(r.mode==='navigate'){try{const response=await fetch(r);if(response.ok)await cache.put(new URL('./index.html',self.registration.scope),response.clone());return response;}catch{return (await cache.match(new URL('./index.html',self.registration.scope)))||Response.error();}}const cached=await cache.match(r);if(cached)return cached;const response=await fetch(r);if(response.ok)await cache.put(r,response.clone());return response;})());});
